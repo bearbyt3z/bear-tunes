@@ -526,6 +526,6 @@ export function createLogger(
     exitOnError: false,
 
     transports,
-    exceptionHandlers,
+    ...(exceptionHandlers.length > 0 ? { exceptionHandlers } : {}),
   });
 }
