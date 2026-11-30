@@ -510,6 +510,11 @@ export function createLogger(
     // Keep the global level at 'silly' so Winston passes all log messages to the
     // transports, allowing each transport to apply its own level independently.
     level: 'silly',
+
+    // Let the application's uncaughtException handler in main.ts control process
+    // termination instead of allowing Winston to exit immediately after logging.
+    exitOnError: false,
+
     transports,
     exceptionHandlers,
   });
