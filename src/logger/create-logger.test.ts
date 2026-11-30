@@ -479,3 +479,145 @@ describe('error formatting', () => {
     ].join('\n'));
   });
 });
+
+describe('validation issues formatting', () => {
+  it('renders validation issues with paths, codes, messages, and string inputs', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.warn('Validation failed', {
+      issues: [
+        {
+          path: ['release', 0, 'id'],
+          code: 'invalid_type',
+          message: 'Expected string',
+          input: 'invalid-id',
+        },
+        {
+          path: ['track', 'title'],
+          code: 'too_small',
+          message: 'Title is required',
+        },
+      ],
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ issues:',
+      '  └─ 1. release.0.id (invalid_type): Expected string (input: invalid-id)',
+      '  └─ 2. track.title (too_small): Title is required',
+    ].join('\n'));
+  });
+
+  it('formats scalar paths and filters unsupported path segments', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.warn('Validation failed', {
+      issues: [
+        {
+          path: 'release.id',
+          code: 'custom',
+          message: 'Invalid release ID',
+        },
+        {
+          path: 0,
+          code: 'custom',
+          message: 'Invalid first entry',
+        },
+        {
+          path: ['tracks', {}, 2, null, 'title'],
+          code: 'invalid_type',
+          message: 'Expected string',
+        },
+        {
+          path: {
+            key: 'tracks',
+          },
+          code: 'custom',
+          message: 'Unsupported path',
+        },
+        {
+          path: [],
+          code: 'custom',
+          message: 'Missing path',
+        },
+      ],
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ issues:',
+      '  └─ 1. release.id (custom): Invalid release ID',
+      '  └─ 2. 0 (custom): Invalid first entry',
+      '  └─ 3. tracks.2.title (invalid_type): Expected string',
+      '  └─ 4. custom: Unsupported path',
+      '  └─ 5. custom: Missing path',
+    ].join('\n'));
+  });
+
+  it('uses fallback values for malformed validation issues', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.warn('Validation failed', {
+      issues: [
+        null,
+        'invalid issue',
+        {
+          path: ['track', 'title'],
+          code: 42,
+          message: null,
+          input: 123,
+        },
+      ],
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ issues:',
+      '  └─ 1. [Invalid issue payload]',
+      '  └─ 2. [Invalid issue payload]',
+      '  └─ 3. track.title (unknown): Unknown validation error',
+    ].join('\n'));
+
+    expect(output.getOutput()).not.toContain('(input: 123)');
+  });
+
+  it('omits validation issues when the payload is not an array', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.warn('Validation failed', {
+      issues: 'invalid payload',
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).not.toContain('issues');
+    expect(output.getOutput()).not.toContain('invalid payload');
+  });
+});
