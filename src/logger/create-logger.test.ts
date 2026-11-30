@@ -323,3 +323,159 @@ describe('log message formatting', () => {
     expect(log).not.toContain('undefinedValue');
   });
 });
+
+describe('error formatting', () => {
+  it('renders an Error stack trace as an indented block', async () => {
+    const output = createCapturedStream();
+    const error = new Error('Unable to process track');
+
+    error.stack = [
+      'Error: Unable to process track',
+      '    at processTrack (src/processor/index.ts:10:5)',
+      '    at processFile (src/processor/index.ts:20:3)',
+    ].join('\n');
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Track processing failed', { error });
+
+    await finishLogger(logger);
+
+    const log = output.getOutput();
+
+    expect(log).toContain([
+      '└─ stack:',
+      '    Error: Unable to process track',
+      '        at processTrack (src/processor/index.ts:10:5)',
+      '        at processFile (src/processor/index.ts:20:3)',
+    ].join('\n'));
+  });
+
+  it('renders the error message when the stack trace is unavailable', async () => {
+    const output = createCapturedStream();
+    const error = new Error('Unable to read audio file');
+
+    error.stack = undefined;
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Audio file processing failed', { error });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ error:',
+      '  └─ Unable to read audio file',
+    ].join('\n'));
+  });
+
+  it('renders nested error causes in order', async () => {
+    const output = createCapturedStream();
+
+    const connectionError = new TypeError('Connection refused');
+    const requestError = new Error('Request failed', {
+      cause: connectionError,
+    });
+    const error = new Error('Unable to download artwork', {
+      cause: requestError,
+    });
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Artwork download failed', { error });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ cause:',
+      '  └─ Error: Request failed',
+      '  └─ TypeError: Connection refused',
+    ].join('\n'));
+  });
+
+  it('renders a non-Error cause as a serialized value', async () => {
+    const output = createCapturedStream();
+
+    const error = new Error('Request failed', {
+      cause: {
+        code: 'ETIMEDOUT',
+        retryable: true,
+      },
+    });
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Artwork download failed', { error });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ cause:',
+      '  └─ {"code":"ETIMEDOUT","retryable":true}',
+    ].join('\n'));
+  });
+
+  it('detects circular error cause chains', async () => {
+    const output = createCapturedStream();
+    const error = new Error('Circular failure');
+
+    Object.defineProperty(error, 'cause', {
+      value: error,
+    });
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Processing failed', { error });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ cause:',
+      '  └─ [Circular error cause]',
+    ].join('\n'));
+  });
+
+  it('renders non-Error error values as readable error messages', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Artwork download failed', {
+      error: {
+        code: 'ETIMEDOUT',
+        retryable: false,
+      },
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ error:',
+      '  └─ {"code":"ETIMEDOUT","retryable":false}',
+    ].join('\n'));
+  });
+});
