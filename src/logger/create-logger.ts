@@ -419,11 +419,21 @@ const fileFormat = winston.format.combine(
 );
 
 /**
- * Creates an application logger with the configured transports.
+ * Creates a Winston logger with the application formatting and transport configuration.
  *
- * When custom output streams are provided, only the corresponding stream
- * transports are created. This allows isolated logger instances without
- * writing to the application's log files or registering process handlers.
+ * When `options.streams` is omitted, the default console and file transports
+ * are created, including a file handler for uncaught exceptions.
+ *
+ * When custom streams are provided, only the corresponding transports are
+ * created. The `exceptions` stream, when provided, is registered as the handler
+ * for uncaught exceptions. No default file transports are created.
+ *
+ * The console transport level is resolved from `options.consoleLevel`, then
+ * `LOG_LEVEL`, and defaults to `silly`. The global logger level remains `silly`
+ * so each transport can apply its own level independently.
+ *
+ * Winston does not terminate the process after logging an uncaught exception;
+ * process termination is left to the application's exception handling logic.
  *
  * @param options - Logger configuration and optional output streams.
  * @returns Configured Winston logger instance.
