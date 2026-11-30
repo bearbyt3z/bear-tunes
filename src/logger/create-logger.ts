@@ -507,6 +507,9 @@ export function createLogger(
       ];
 
   return winston.createLogger({
+    // Keep the global level at 'silly' so Winston passes all log messages to the
+    // transports, allowing each transport to apply its own level independently.
+    level: 'silly',
     transports,
     exceptionHandlers,
   });
