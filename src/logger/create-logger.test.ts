@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { Writable } from 'node:stream';
 
 import {
@@ -17,6 +18,37 @@ function createWritableStream(): Writable {
       callback();
     },
   });
+}
+
+interface CapturedStream {
+  stream: Writable;
+  getOutput: () => string;
+}
+
+function createCapturedStream(): CapturedStream {
+  let output = '';
+
+  const stream = new Writable({
+    write(chunk: Buffer | string, _encoding, callback): void {
+      output += chunk.toString();
+      callback();
+    },
+  });
+
+  return {
+    stream,
+    getOutput: () => output,
+  };
+}
+
+async function finishLogger(
+  logger: ReturnType<typeof createLogger>,
+): Promise<void> {
+  const finished = once(logger, 'finish');
+
+  logger.end();
+
+  await finished;
 }
 
 beforeEach(() => {
@@ -141,5 +173,59 @@ describe('createLogger', () => {
         streams: {},
       })).toThrow('Invalid LOG_LEVEL "trace".');
     });
+  });
+});
+
+describe('transport log filtering', () => {
+  it('applies each transport log level independently', async () => {
+    const consoleOutput = createCapturedStream();
+    const combinedOutput = createCapturedStream();
+    const errorsOutput = createCapturedStream();
+
+    const logger = createLogger({
+      consoleLevel: 'warn',
+      streams: {
+        console: consoleOutput.stream,
+        combined: combinedOutput.stream,
+        errors: errorsOutput.stream,
+      },
+    });
+
+    logger.log('error', 'error message');
+    logger.log('warn', 'warn message');
+    logger.log('info', 'info message');
+    logger.log('http', 'http message');
+    logger.log('verbose', 'verbose message');
+    logger.log('debug', 'debug message');
+    logger.log('silly', 'silly message');
+
+    await finishLogger(logger);
+
+    const consoleLog = consoleOutput.getOutput();
+    const combinedLog = combinedOutput.getOutput();
+    const errorsLog = errorsOutput.getOutput();
+
+    // Console transport receives warn and error messages only.
+    expect(consoleLog).toContain('warn message');
+    expect(consoleLog).toContain('error message');
+    expect(consoleLog).not.toContain('info message');
+    expect(consoleLog).not.toContain('debug message');
+    expect(consoleLog).not.toContain('silly message');
+
+    // Combined transport receives debug and more severe messages.
+    // Its filtering is independent of the console level.
+    expect(combinedLog).toContain('debug message');
+    expect(combinedLog).toContain('verbose message');
+    expect(combinedLog).toContain('info message');
+    expect(combinedLog).toContain('warn message');
+    expect(combinedLog).toContain('error message');
+    expect(combinedLog).not.toContain('silly message');
+
+    // Errors transport receives error messages only.
+    expect(errorsLog).toContain('error message');
+    expect(errorsLog).not.toContain('warn message');
+    expect(errorsLog).not.toContain('info message');
+    expect(errorsLog).not.toContain('debug message');
+    expect(errorsLog).not.toContain('silly message');
   });
 });
