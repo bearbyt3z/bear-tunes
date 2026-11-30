@@ -229,3 +229,97 @@ describe('transport log filtering', () => {
     expect(errorsLog).not.toContain('silly message');
   });
 });
+
+describe('log message formatting', () => {
+  it('renders the message as the first line when no metadata is provided', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Application started');
+
+    await finishLogger(logger);
+
+    const lines = output.getOutput().trimEnd().split('\n');
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/Application started$/);
+  });
+
+  it('renders metadata fields in alphabetical order', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Track processed', {
+      trackUrl: 'https://example.com/track',
+      title: 'Test Track',
+      artist: 'Test Artist',
+      attempt: 2,
+    });
+
+    await finishLogger(logger);
+
+    const lines = output.getOutput().trimEnd().split('\n');
+
+    expect(lines[0]).toMatch(/Track processed$/);
+    expect(lines.slice(1)).toEqual([
+      '└─ artist: Test Artist',
+      '└─ attempt: 2',
+      '└─ title: Test Track',
+      '└─ trackUrl: https://example.com/track',
+    ]);
+  });
+
+  it('serializes metadata values into readable strings', async () => {
+    const output = createCapturedStream();
+    const circularValue: unknown[] = [];
+
+    circularValue.push(circularValue);
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Metadata values', {
+      stringValue: 'plain text',
+      numberValue: 42,
+      booleanValue: true,
+      nullValue: null,
+      bigintValue: 123n,
+      symbolValue: Symbol('track'),
+      objectValue: {
+        id: 123,
+        active: true,
+      },
+      arrayValue: ['first', 'second'],
+      circularValue,
+      undefinedValue: undefined,
+    });
+
+    await finishLogger(logger);
+
+    const log = output.getOutput();
+
+    expect(log).toContain('└─ stringValue: plain text');
+    expect(log).toContain('└─ numberValue: 42');
+    expect(log).toContain('└─ booleanValue: true');
+    expect(log).toContain('└─ nullValue: null');
+    expect(log).toContain('└─ bigintValue: 123');
+    expect(log).toContain('└─ symbolValue: Symbol(track)');
+    expect(log).toContain('└─ objectValue: {"id":123,"active":true}');
+    expect(log).toContain('└─ arrayValue: ["first","second"]');
+    expect(log).toContain('└─ circularValue: [Unserializable value]');
+    expect(log).not.toContain('undefinedValue');
+  });
+});
