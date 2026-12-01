@@ -223,8 +223,8 @@ function formatErrorCauses(error: Error): string[] {
 }
 
 /**
- * Winston format that moves non-reserved top-level log fields into a dedicated
- * `metadata` object used by the multiline renderer.
+ * Winston format that extracts message and stack details from Error values
+ * attached to the `error` field.
  */
 const normalizeError = winston.format((info: LoggerInfo) => {
   const error = info.error;
