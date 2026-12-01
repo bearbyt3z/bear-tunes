@@ -1,4 +1,5 @@
 import { once } from 'node:events';
+import process from 'node:process';
 import { Writable } from 'node:stream';
 
 import {
@@ -322,6 +323,28 @@ describe('log message formatting', () => {
     expect(log).toContain('└─ circularValue: [Unserializable value]');
     expect(log).not.toContain('undefinedValue');
   });
+
+  it('renders undefined when JSON.stringify returns undefined', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Metadata values', {
+      value: {
+        toJSON(): undefined {
+          return undefined;
+        },
+      },
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain('└─ value: undefined');
+  });
 });
 
 describe('error formatting', () => {
@@ -619,5 +642,132 @@ describe('validation issues formatting', () => {
 
     expect(output.getOutput()).not.toContain('issues');
     expect(output.getOutput()).not.toContain('invalid payload');
+  });
+});
+
+describe('default transport configuration', () => {
+  it('creates the default transports and exception handler', () => {
+    const listenerCount = process.listenerCount('uncaughtException');
+    const logger = createLogger();
+
+    try {
+      expect(logger.transports).toHaveLength(4);
+
+      expect(
+        logger.transports.slice(0, 3).map((transport) => transport.level),
+      ).toEqual([
+        'silly',
+        'debug',
+        'error',
+      ]);
+
+      expect(logger.transports[1]).toHaveProperty('dirname', './logs');
+      expect(logger.transports[1]).toHaveProperty('filename', 'combined.log');
+
+      expect(logger.transports[2]).toHaveProperty('dirname', './logs');
+      expect(logger.transports[2]).toHaveProperty('filename', 'errors.log');
+
+      expect(logger.transports[3]).toHaveProperty(
+        'transport.dirname',
+        './logs',
+      );
+      expect(logger.transports[3]).toHaveProperty(
+        'transport.filename',
+        'exceptions.log',
+      );
+
+      expect(logger.transports[3]).toHaveProperty(
+        'handleExceptions',
+        true,
+      );
+
+      expect(process.listenerCount('uncaughtException')).toBe(
+        listenerCount + 1,
+      );
+    } finally {
+      logger.close();
+    }
+
+    expect(process.listenerCount('uncaughtException')).toBe(listenerCount);
+  });
+});
+
+describe('console output formatting', () => {
+  it('renders colored output without a timestamp', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        console: output.stream,
+      },
+    });
+
+    logger.info('Console message');
+
+    await finishLogger(logger);
+
+    const log = output.getOutput();
+
+    expect(log).toContain('Console message');
+    expect(log).toContain('\u001B[');
+    expect(log).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+  });
+});
+
+describe('file output formatting', () => {
+  it('includes a timestamp in the log header', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Timestamped message');
+
+    await finishLogger(logger);
+
+    const header = output.getOutput().split('\n')[0] ?? '';
+
+    expect(header).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \([^)]*\) Timestamped message$/,
+    );
+  });
+});
+
+describe('exception handler lifecycle', () => {
+  it('registers and removes an uncaughtException listener for a custom exception stream', () => {
+    const listenerCount = process.listenerCount('uncaughtException');
+
+    const logger = createLogger({
+      streams: {
+        exceptions: createWritableStream(),
+      },
+    });
+
+    try {
+      expect(process.listenerCount('uncaughtException')).toBe(
+        listenerCount + 1,
+      );
+    } finally {
+      logger.close();
+    }
+
+    expect(process.listenerCount('uncaughtException')).toBe(listenerCount);
+  });
+
+  it('does not register an uncaughtException listener without an exception stream', () => {
+    const listenerCount = process.listenerCount('uncaughtException');
+
+    const logger = createLogger({
+      streams: {},
+    });
+
+    try {
+      expect(process.listenerCount('uncaughtException')).toBe(listenerCount);
+    } finally {
+      logger.close();
+    }
   });
 });
