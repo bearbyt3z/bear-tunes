@@ -45,10 +45,6 @@ function stringifyLogValue(value: LoggerValue): string {
     return String(value);
   }
 
-  if (value === undefined) {
-    return 'undefined';
-  }
-
   try {
     return JSON.stringify(value) ?? 'undefined';
   } catch {
@@ -331,10 +327,6 @@ function renderSectionLines(title: string, items: string[]): string[] {
  * @returns Rendered block lines.
  */
 function renderIndentedBlock(title: string, lines: string[]): string[] {
-  if (lines.length === 0) {
-    return [];
-  }
-
   return [
     `└─ ${title}:`,
     ...lines.map((line) => `    ${line}`),

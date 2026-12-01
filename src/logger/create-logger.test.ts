@@ -345,6 +345,29 @@ describe('log message formatting', () => {
 
     expect(output.getOutput()).toContain('└─ value: undefined');
   });
+
+  it('uses the error message when its stack trace is unavailable in metadata', async () => {
+    const output = createCapturedStream();
+    const error = new Error('Metadata error');
+
+    error.stack = undefined;
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Metadata values', {
+      metadataError: error,
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain(
+      '└─ metadataError: Metadata error',
+    );
+  });
 });
 
 describe('error formatting', () => {
