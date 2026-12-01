@@ -368,6 +368,24 @@ describe('log message formatting', () => {
       '└─ metadataError: Metadata error',
     );
   });
+
+  it('omits unsupported function values from metadata', async () => {
+    const output = createCapturedStream();
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.info('Metadata values', {
+      callback: (): string => 'unsupported',
+    });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).not.toContain('callback');
+  });
 });
 
 describe('error formatting', () => {
@@ -522,6 +540,29 @@ describe('error formatting', () => {
     expect(output.getOutput()).toContain([
       '└─ error:',
       '  └─ {"code":"ETIMEDOUT","retryable":false}',
+    ].join('\n'));
+  });
+
+  it('renders a fallback for unsupported error causes', async () => {
+    const output = createCapturedStream();
+
+    const error = new Error('Request failed', {
+      cause: (): string => 'unsupported',
+    });
+
+    const logger = createLogger({
+      streams: {
+        combined: output.stream,
+      },
+    });
+
+    logger.error('Artwork download failed', { error });
+
+    await finishLogger(logger);
+
+    expect(output.getOutput()).toContain([
+      '└─ cause:',
+      '  └─ [Unsupported error cause]',
     ].join('\n'));
   });
 });
