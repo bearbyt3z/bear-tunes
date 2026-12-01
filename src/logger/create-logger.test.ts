@@ -212,6 +212,8 @@ describe('transport log filtering', () => {
     expect(consoleLog).not.toContain('info message');
     expect(consoleLog).not.toContain('debug message');
     expect(consoleLog).not.toContain('silly message');
+    expect(consoleLog).not.toContain('http message');
+    expect(consoleLog).not.toContain('verbose message');
 
     // Combined transport receives debug and more severe messages.
     // Its filtering is independent of the console level.
@@ -220,6 +222,7 @@ describe('transport log filtering', () => {
     expect(combinedLog).toContain('info message');
     expect(combinedLog).toContain('warn message');
     expect(combinedLog).toContain('error message');
+    expect(combinedLog).toContain('http message');
     expect(combinedLog).not.toContain('silly message');
 
     // Errors transport receives error messages only.
@@ -228,6 +231,8 @@ describe('transport log filtering', () => {
     expect(errorsLog).not.toContain('info message');
     expect(errorsLog).not.toContain('debug message');
     expect(errorsLog).not.toContain('silly message');
+    expect(errorsLog).not.toContain('http message');
+    expect(errorsLog).not.toContain('verbose message');
   });
 });
 
