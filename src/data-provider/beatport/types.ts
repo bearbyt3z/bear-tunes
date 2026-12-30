@@ -320,21 +320,6 @@ export interface BeatportSubGenreInfo {
 }
 
 /**
- * Image information returned by Beatport.
- */
-export interface BeatportImageInfo {
-  /**
-   * Beatport image identifier.
-   */
-  id: number;
-
-  /**
-   * Image resource URI returned by Beatport.
-   */
-  uri: string;
-}
-
-/**
  * Label information returned in a detailed Beatport payload.
  */
 export interface BeatportLabelInfo {
@@ -466,7 +451,7 @@ export interface BeatportAlbumInfo {
   /**
    * Artists associated with the release.
    */
-  artists: BeatportArtistInfo[];
+  artists: BeatportArtistWithRoleInfo[];
 
   /**
    * Minimum and maximum BPM values reported for the release.
@@ -484,12 +469,12 @@ export interface BeatportAlbumInfo {
   /**
    * Beatport release identifier.
    */
-  id: number;
+  release_id: number;
 
   /**
    * Release artwork metadata.
    */
-  image: BeatportImageInfo;
+  image_url: string;
 
   /**
    * Label associated with the release.
@@ -499,27 +484,17 @@ export interface BeatportAlbumInfo {
   /**
    * Release name returned by Beatport.
    */
-  name: string;
+  release_name: string;
 
   /**
-   * New release date returned by Beatport.
+   * Release date returned by Beatport.
    */
-  new_release_date: string;
-
-  /**
-   * Artists credited as remixers on the release.
-   */
-  remixers: BeatportArtistInfo[];
+  release_date: string;
 
   /**
    * URL slug used to build the Beatport release URL.
    */
   slug: string;
-
-  /**
-   * URLs of all tracks included in the release.
-   */
-  tracks: string[];
 
   /**
    * Number of tracks included in the release.

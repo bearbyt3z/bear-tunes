@@ -189,10 +189,17 @@ const validDetailedAlbumData: BeatportAlbumInfo = {
     {
       id: 101,
       name: 'Primary Artist',
+      type: BeatportArtistType.Artist,
     },
     {
       id: 102,
       name: 'Second Artist',
+      type: BeatportArtistType.Artist,
+    },
+    {
+      id: 103,
+      name: 'Album Remixer',
+      type: BeatportArtistType.Remixer,
     },
   ],
   bpm_range: {
@@ -200,21 +207,16 @@ const validDetailedAlbumData: BeatportAlbumInfo = {
     max: 130,
   },
   catalog_number: 'CAT-001',
-  id: 301,
-  image: {
-    id: 201,
-    uri: 'https://example.com/image_size/1400x1400/album.jpg',
-  },
+  release_id: 301,
+  image_url: 'https://example.com/image_size/1400x1400/album.jpg',
   label: {
     id: 401,
     name: 'Example Label',
     slug: 'example-label',
   },
-  name: 'Example Album',
-  new_release_date: '2025-01-15',
-  remixers: [],
+  release_name: 'Example Album',
+  release_date: '2025-01-15',
   slug: 'example-release',
-  tracks: [],
   track_count: 12,
 };
 
@@ -717,7 +719,7 @@ describe('BeatportDataProvider', () => {
         albumUrl: expectedAlbumUrl,
         albumData: {
           ...validDetailedAlbumData,
-          name: '   ',
+          release_name: '   ',
         },
       });
 

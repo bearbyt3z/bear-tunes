@@ -31,7 +31,7 @@ import type {
 } from '#shared-types';
 
 /**
- * Roles that identify primary track artists in Beatport payloads.
+ * Roles that identify primary (non-remixer) artists in Beatport payloads.
  */
 const primaryArtistRoles = [
   BeatportArtistType.Artist,
@@ -187,14 +187,21 @@ export function mapBeatportAlbumToAlbumInfo(
   albumUrl: URL,
   trackNumber: number,
 ): AlbumInfo | undefined {
+  const artists = getBeatportArtistNamesByRole(
+    albumData.artists,
+    primaryArtistRoles,
+    (artist) => artist.type,
+    (artist) => artist.name,
+  );
+
   return normalizeAlbumInfo({
-    artists: albumData.artists.map((artist) => artist.name),
-    title: albumData.name,
+    artists,
+    title: albumData.release_name,
     catalogNumber: albumData.catalog_number,
     trackNumber: tryParsePositiveInteger(trackNumber),
     trackTotal: albumData.track_count,
     url: albumUrl,
-    artwork: getBeatportOriginalImageUrl(albumData.image.uri),
+    artwork: getBeatportOriginalImageUrl(albumData.image_url),
   });
 }
 

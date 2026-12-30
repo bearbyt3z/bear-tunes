@@ -103,11 +103,7 @@ const validDetailedTrack = {
 const validAlbumArtist = {
   id: 0,
   name: 'Example Artist',
-};
-
-const validAlbumImage = {
-  id: 0,
-  uri: 'https://example.com/album.jpg',
+  type: BeatportArtistType.Artist,
 };
 
 const validAlbum = {
@@ -116,16 +112,12 @@ const validAlbum = {
     min: 0,
     max: 0,
   },
-  id: 0,
-  image: validAlbumImage,
+  image_url: 'https://example.com/album.jpg',
   label: validDetailedTrackLabel,
-  name: 'Example Album',
-  new_release_date: '2025-01-01',
-  remixers: [validAlbumArtist],
+  release_id: 0,
+  release_name: 'Example Album',
+  release_date: '2025-01-01',
   slug: 'example-album',
-  tracks: [
-    'https://www.beatport.com/track/example-track/123456',
-  ],
   track_count: 0,
 };
 
@@ -570,6 +562,38 @@ describe('beatportAlbumInfoSchema', () => {
     ).toBe(true);
   });
 
+  it('requires an artist type', () => {
+    expect(
+      beatportAlbumInfoSchema.safeParse({
+        ...validAlbum,
+        artists: [
+          {
+            id: 0,
+            name: 'Example Artist',
+          },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects a null image URL', () => {
+    expect(
+      beatportAlbumInfoSchema.safeParse({
+        ...validAlbum,
+        image_url: null,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects a non-string image URL', () => {
+    expect(
+      beatportAlbumInfoSchema.safeParse({
+        ...validAlbum,
+        image_url: 123,
+      }).success,
+    ).toBe(false);
+  });
+
   it('accepts an optional catalog number', () => {
     expect(
       beatportAlbumInfoSchema.safeParse({
@@ -605,33 +629,6 @@ describe('beatportAlbumInfoSchema', () => {
     );
 
     it.each([-1, 1.5])(
-      'rejects an invalid remixer identifier: %s',
-      (id) => {
-        expect(
-          beatportAlbumInfoSchema.safeParse({
-            ...validAlbum,
-            remixers: [{ ...validAlbumArtist, id }],
-          }).success,
-        ).toBe(false);
-      },
-    );
-
-    it.each([-1, 1.5])(
-      'rejects an invalid image identifier: %s',
-      (id) => {
-        expect(
-          beatportAlbumInfoSchema.safeParse({
-            ...validAlbum,
-            image: {
-              ...validAlbumImage,
-              id,
-            },
-          }).success,
-        ).toBe(false);
-      },
-    );
-
-    it.each([-1, 1.5])(
       'rejects an invalid label identifier: %s',
       (id) => {
         expect(
@@ -647,12 +644,12 @@ describe('beatportAlbumInfoSchema', () => {
     );
 
     it.each([-1, 1.5])(
-      'rejects an invalid album identifier: %s',
-      (id) => {
+      'rejects an invalid release identifier: %s',
+      (releaseId) => {
         expect(
           beatportAlbumInfoSchema.safeParse({
             ...validAlbum,
-            id,
+            release_id: releaseId,
           }).success,
         ).toBe(false);
       },

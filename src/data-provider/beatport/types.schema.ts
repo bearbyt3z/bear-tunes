@@ -157,20 +157,18 @@ export const beatportTrackInfoSchema = z.object({
  * Runtime validation schema for raw `BeatportAlbumInfo` input.
  */
 export const beatportAlbumInfoSchema = z.object({
-  artists: z.array(beatportArtistInfoSchema),
+  artists: z.array(beatportArtistWithRoleInfoSchema),
   bpm_range: z.object({
     min: z.number().nonnegative(),
     max: z.number().nonnegative(),
   }),
   catalog_number: z.string().optional(),
-  id: z.number().int().nonnegative(),
-  image: beatportImageInfoSchema,
+  release_id: z.number().int().nonnegative(),
+  image_url: z.string(),
   label: beatportLabelInfoSchema,
-  name: z.string(),
-  new_release_date: z.string(),
-  remixers: z.array(beatportArtistInfoSchema),
+  release_name: z.string(),
+  release_date: z.string(),
   slug: z.string(),
-  tracks: z.array(z.string()),
   track_count: z.number().int().nonnegative(),
 });
 
