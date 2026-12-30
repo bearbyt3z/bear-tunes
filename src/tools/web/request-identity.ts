@@ -392,14 +392,43 @@ export async function getFetchClientProfile(
  * @returns HTTP headers object ready for fetch requests.
  */
 export function buildFetchHeaders(profile: FetchClientProfile): Record<string, string> {
-  return {
-    'User-Agent': profile.identity.userAgent,
+  const userAgent = profile.identity.userAgent;
+
+  const chromeVersion = userAgent.match(/Chrome\/(\d+)/)?.[1];
+
+  const platform = /Android/i.test(userAgent)
+    ? 'Android'
+    : /Windows NT/i.test(userAgent)
+      ? 'Windows'
+      : /Macintosh|Mac OS X/i.test(userAgent)
+        ? 'macOS'
+        : /CrOS/i.test(userAgent)
+          ? 'Chrome OS'
+          : /Linux/i.test(userAgent)
+            ? 'Linux'
+            : undefined;
+
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+
+  const headers: Record<string, string> = {
+    'User-Agent': userAgent,
     'Accept': profile.request.accept,
     'Accept-Language': profile.request.acceptLanguage,
     'Accept-Encoding': profile.request.acceptEncoding,
     'Connection': profile.request.connection,
     'Upgrade-Insecure-Requests': profile.request.upgradeInsecureRequests,
   };
+
+  // Add low-entropy User-Agent Client Hints for Chrome.
+  if (chromeVersion && platform) {
+    headers['Sec-CH-UA'] =
+      `"Google Chrome";v="${chromeVersion}", "Not/A)Brand";v="8", "Chromium";v="${chromeVersion}"`;
+
+    headers['Sec-CH-UA-Mobile'] = isMobile ? '?1' : '?0';
+    headers['Sec-CH-UA-Platform'] = `"${platform}"`;
+  }
+
+  return headers;
 }
 
 /**

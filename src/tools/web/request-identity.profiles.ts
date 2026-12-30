@@ -40,9 +40,9 @@ const SAMSUNG_BROWSER_USER_AGENT_PATTERNS: RegExp[] = [
 /**
  * User-Agent pattern identifying Chrome on iOS.
  */
-const CHROME_IOS_USER_AGENT_PATTERNS: RegExp[] = [
-  /CriOS\//,
-];
+// const CHROME_IOS_USER_AGENT_PATTERNS: RegExp[] = [
+//   /CriOS\//,
+// ];
 
 /**
  * User-Agent pattern identifying Firefox on iOS.
@@ -65,16 +65,16 @@ export const UA_PROFILES: UAProfile[] = [
     ],
     filter: { deviceCategory: 'desktop', platform: 'Win32' },
   },
-  {
-    name: 'firefox-windows',
-    match: /Firefox/,
-    filter: { deviceCategory: 'desktop', platform: 'Win32' },
-  },
-  {
-    name: 'safari-macos',
-    match: /Version\/[\d.]+ Safari\//,
-    filter: { deviceCategory: 'desktop', platform: 'MacIntel' },
-  },
+  // {
+  //   name: 'firefox-windows',
+  //   match: /Firefox/,
+  //   filter: { deviceCategory: 'desktop', platform: 'Win32' },
+  // },
+  // {
+  //   name: 'safari-macos',
+  //   match: /Version\/[\d.]+ Safari\//,
+  //   filter: { deviceCategory: 'desktop', platform: 'MacIntel' },
+  // },
   {
     name: 'chrome-mobile',
     match: /Chrome\/|CriOS\//,
@@ -86,18 +86,18 @@ export const UA_PROFILES: UAProfile[] = [
     ],
     filter: { deviceCategory: 'mobile' },
   },
-  {
-    name: 'safari-mobile',
-    match: /Version\/.*Mobile\/.*Safari\//,
-    exclude: [
-      ...EDGE_USER_AGENT_PATTERNS,
-      ...OPERA_USER_AGENT_PATTERNS,
-      ...SAMSUNG_BROWSER_USER_AGENT_PATTERNS,
-      ...CHROME_IOS_USER_AGENT_PATTERNS,
-      ...FIREFOX_IOS_USER_AGENT_PATTERNS,
-    ],
-    filter: { deviceCategory: 'mobile' },
-  },
+  // {
+  //   name: 'safari-mobile',
+  //   match: /Version\/.*Mobile\/.*Safari\//,
+  //   exclude: [
+  //     ...EDGE_USER_AGENT_PATTERNS,
+  //     ...OPERA_USER_AGENT_PATTERNS,
+  //     ...SAMSUNG_BROWSER_USER_AGENT_PATTERNS,
+  //     ...CHROME_IOS_USER_AGENT_PATTERNS,
+  //     ...FIREFOX_IOS_USER_AGENT_PATTERNS,
+  //   ],
+  //   filter: { deviceCategory: 'mobile' },
+  // },
 ];
 
 /**
