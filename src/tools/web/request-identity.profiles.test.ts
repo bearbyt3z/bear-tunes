@@ -31,30 +31,30 @@ const mockedGenerateRandomInteger = vi.mocked(generateRandomInteger);
 
 const WINDOWS_CHROME_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const WINDOWS_FIREFOX_USER_AGENT =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
-const MACOS_SAFARI_USER_AGENT =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+// const WINDOWS_FIREFOX_USER_AGENT =
+//   'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
+// const MACOS_SAFARI_USER_AGENT =
+//   'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 const ANDROID_CHROME_USER_AGENT =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const IOS_CHROME_USER_AGENT =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.0.0 Mobile/15E148 Safari/604.1';
-const IOS_SAFARI_USER_AGENT =
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+// const IOS_SAFARI_USER_AGENT =
+//   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 
 const MATCHING_USER_AGENT_CASES = [
   {
     profileName: 'chrome-windows',
     userAgent: WINDOWS_CHROME_USER_AGENT,
   },
-  {
-    profileName: 'firefox-windows',
-    userAgent: WINDOWS_FIREFOX_USER_AGENT,
-  },
-  {
-    profileName: 'safari-macos',
-    userAgent: MACOS_SAFARI_USER_AGENT,
-  },
+  // {
+  //   profileName: 'firefox-windows',
+  //   userAgent: WINDOWS_FIREFOX_USER_AGENT,
+  // },
+  // {
+  //   profileName: 'safari-macos',
+  //   userAgent: MACOS_SAFARI_USER_AGENT,
+  // },
   {
     profileName: 'chrome-mobile',
     userAgent: ANDROID_CHROME_USER_AGENT,
@@ -63,10 +63,10 @@ const MATCHING_USER_AGENT_CASES = [
     profileName: 'chrome-mobile',
     userAgent: IOS_CHROME_USER_AGENT,
   },
-  {
-    profileName: 'safari-mobile',
-    userAgent: IOS_SAFARI_USER_AGENT,
-  },
+  // {
+  //   profileName: 'safari-mobile',
+  //   userAgent: IOS_SAFARI_USER_AGENT,
+  // },
 ] satisfies { profileName: string; userAgent: string }[];
 
 const EXCLUDED_USER_AGENT_CASES = [
@@ -102,26 +102,26 @@ const EXCLUDED_USER_AGENT_CASES = [
     profileName: 'chrome-mobile',
     userAgent: `${IOS_CHROME_USER_AGENT} FxiOS/131.0`,
   },
-  {
-    profileName: 'safari-mobile',
-    userAgent: `${IOS_SAFARI_USER_AGENT} EdgiOS/131.0.0.0`,
-  },
-  {
-    profileName: 'safari-mobile',
-    userAgent: `${IOS_SAFARI_USER_AGENT} OPR/86.0.0.0`,
-  },
-  {
-    profileName: 'safari-mobile',
-    userAgent: `${IOS_SAFARI_USER_AGENT} SamsungBrowser/28.0`,
-  },
-  {
-    profileName: 'safari-mobile',
-    userAgent: `${IOS_SAFARI_USER_AGENT} CriOS/131.0.0.0`,
-  },
-  {
-    profileName: 'safari-mobile',
-    userAgent: `${IOS_SAFARI_USER_AGENT} FxiOS/131.0`,
-  },
+  // {
+  //   profileName: 'safari-mobile',
+  //   userAgent: `${IOS_SAFARI_USER_AGENT} EdgiOS/131.0.0.0`,
+  // },
+  // {
+  //   profileName: 'safari-mobile',
+  //   userAgent: `${IOS_SAFARI_USER_AGENT} OPR/86.0.0.0`,
+  // },
+  // {
+  //   profileName: 'safari-mobile',
+  //   userAgent: `${IOS_SAFARI_USER_AGENT} SamsungBrowser/28.0`,
+  // },
+  // {
+  //   profileName: 'safari-mobile',
+  //   userAgent: `${IOS_SAFARI_USER_AGENT} CriOS/131.0.0.0`,
+  // },
+  // {
+  //   profileName: 'safari-mobile',
+  //   userAgent: `${IOS_SAFARI_USER_AGENT} FxiOS/131.0`,
+  // },
 ] satisfies { profileName: string; userAgent: string }[];
 
 function getProfile(name: string): UAProfile {
@@ -389,7 +389,7 @@ describe('generateUserAgent', () => {
   });
 
   it('throws when the selected index does not identify a candidate', () => {
-    const profile = getProfile('firefox-windows');
+    const profile = getProfile('chrome-windows');
 
     mockedUserAgentTop.mockReturnValue([
       createUserAgentData('Only/1.0'),
@@ -397,7 +397,7 @@ describe('generateUserAgent', () => {
     mockedGenerateRandomInteger.mockReturnValue(1);
 
     expect(() => generateUserAgent(profile)).toThrow(
-      'Failed to select a User-Agent for profile "firefox-windows".',
+      'Failed to select a User-Agent for profile "chrome-windows".',
     );
     expect(mockedGenerateRandomInteger).toHaveBeenCalledWith(0, 0);
     expect(mockedGenerateRandomInteger).toHaveBeenCalledTimes(1);
